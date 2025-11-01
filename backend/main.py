@@ -1,56 +1,41 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from typing import Dict
-import os
-from dotenv import load_dotenv
+from routes.question_routes import router as question_router
+from routes.auth_routes import router as auth_router
+from database.init_db import create_tables
+from contextlib import asynccontextmanager
 
-# Load environment variables
-load_dotenv()
+# Create database tables on startup
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    create_tables()
+    yield
+    # Shutdown (if needed)
 
-# Initialize FastAPI app
-app = FastAPI(
-    title="FastAPI Backend",
-    description="Backend API for Infosys 2025 Project",
-    version="1.0.0"
-)
+app = FastAPI(title="Quiz Management System API", version="1.0.0", lifespan=lifespan)
 
-# Configure CORS
+# Configure CORS - More permissive for development
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[os.getenv("FRONTEND_URL", "http://localhost:3000")],
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "*"],  # Allow all origins for dev
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
+# Include routers
+app.include_router(auth_router)
+app.include_router(question_router)
+
 @app.get("/")
-async def root() -> Dict[str, str]:
-    """Root endpoint that returns a welcome message"""
-    return {"message": "Welcome to FastAPI Backend"}
+async def root():
+    return {"message": "Hello World"}
 
-@app.get("/api/health")
-async def health_check() -> Dict[str, str]:
-    """Health check endpoint to verify API status"""
-    return {
-        "status": "healthy",
-        "environment": os.getenv("ENVIRONMENT", "development")
-    }
-
-# Error handling
-@app.exception_handler(HTTPException)
-async def http_exception_handler(request, exc):
-    """Global HTTP exception handler"""
-    return {
-        "status": "error",
-        "message": str(exc.detail),
-        "status_code": exc.status_code
-    }
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy"}
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(
-        "main:app",
-        host=os.getenv("HOST", "0.0.0.0"),
-        port=int(os.getenv("PORT", 8000)),
-        reload=os.getenv("DEBUG", "True").lower() == "true"
-    )
+    uvicorn.run(app, host="0.0.0.0", port=8000)
