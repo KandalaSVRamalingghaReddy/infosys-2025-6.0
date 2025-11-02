@@ -4,9 +4,10 @@ import './AuthForms.css';
 
 interface LoginFormProps {
   onSwitchToRegister: () => void;
+  onLoginSuccess?: () => void;
 }
 
-const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToRegister }) => {
+const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToRegister, onLoginSuccess }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -29,6 +30,10 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToRegister }) => {
     
     if (!success) {
       setError('Invalid email or password. Please try again.');
+    }
+    else {
+      // Redirect to dashboard after successful login if parent passed handler
+      onLoginSuccess?.();
     }
     
     setLoading(false);

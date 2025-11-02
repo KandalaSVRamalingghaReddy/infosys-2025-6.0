@@ -7,9 +7,10 @@ import QuizForm from './components/QuizForm';
 import QuizPage from './components/QuizPage';
 import ResultsPage from './components/ResultsPage';
 import { Question, UserAnswer } from './types/Quiz';
+import Dashboard from './components/Dashboard';
 import './App.css';
 
-type AppState = 'form' | 'quiz' | 'results';
+type AppState = 'form' | 'quiz' | 'results' | 'dashboard';
 type AuthState = 'login' | 'register';
 
 const AppContent: React.FC = () => {
@@ -73,7 +74,7 @@ const AppContent: React.FC = () => {
     return (
       <div className="App">
         {authState === 'login' ? (
-          <LoginForm onSwitchToRegister={() => setAuthState('register')} />
+          <LoginForm onSwitchToRegister={() => setAuthState('register')} onLoginSuccess={() => setCurrentState('dashboard')} />
         ) : (
           <RegisterForm onSwitchToLogin={() => setAuthState('login')} />
         )}
@@ -84,9 +85,12 @@ const AppContent: React.FC = () => {
   // Show main app if authenticated
   return (
     <div className="App">
-      <Header />
+      <Header onNavigate={(s: AppState) => setCurrentState(s)} />
       
       <main style={{ minHeight: 'calc(100vh - 80px)' }}>
+        {currentState === 'dashboard' && (
+          <Dashboard onNavigate={(s: AppState) => setCurrentState(s)} />
+        )}
         {currentState === 'form' && (
           <QuizForm onQuizGenerated={handleQuizGenerated} />
         )}

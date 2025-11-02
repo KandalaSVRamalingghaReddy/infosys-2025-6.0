@@ -2,7 +2,11 @@ import React from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import './Header.css';
 
-const Header: React.FC = () => {
+interface HeaderProps {
+  onNavigate?: (state: 'form' | 'quiz' | 'results' | 'dashboard') => void;
+}
+
+const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
   const { user, logout, isAuthenticated } = useAuth();
 
   if (!isAuthenticated) {
@@ -17,6 +21,11 @@ const Header: React.FC = () => {
         </div>
         
         <div className="header-right">
+          <div className="nav-buttons">
+            <button className="nav-button" onClick={() => onNavigate?.('dashboard')}>Dashboard</button>
+            <button className="nav-button" onClick={() => onNavigate?.('form')}>Generate Quiz</button>
+          </div>
+
           <div className="user-info">
             <span className="welcome-text">Welcome, {user?.username}!</span>
             <span className="user-email">{user?.email}</span>
